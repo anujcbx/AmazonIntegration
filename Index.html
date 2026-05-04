@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amazon SP-API → Google Sheets Integration SOP</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1a73e8 0%, #185abc 100%);
+            color: white;
+            padding: 50px 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+            font-weight: 300;
+        }
+
+        .content {
+            padding: 50px 40px;
+        }
+
+        .section {
+            margin-bottom: 40px;
+            scroll-margin-top: 100px;
+        }
+
+        .section h2 {
+            color: #1a73e8;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #e8f0fe;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section h2 .emoji {
+            font-size: 1.3em;
+        }
+
+        .step-container {
+            margin: 20px 0;
+        }
+
+        .step {
+            background: #f8f9fa;
+            padding: 12px 16px;
+            margin: 8px 0;
+            border-left: 4px solid #1a73e8;
+            border-radius: 4px;
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+
+        .step strong {
+            color: #1a73e8;
+            font-weight: 600;
+        }
+
+        .box {
+            background: linear-gradient(135deg, #e8f0fe 0%, #f0f4ff 100%);
+            padding: 16px;
+            border-left: 5px solid #1a73e8;
+            border-radius: 6px;
+            margin: 15px 0;
+            font-size: 0.95em;
+        }
+
+        .box strong {
+            color: #1a73e8;
+        }
+
+        .warn {
+            background: linear-gradient(135deg, #fdecea 0%, #fff5f0 100%);
+            padding: 16px;
+            border-left: 5px solid #d32f2f;
+            border-radius: 6px;
+            margin: 15px 0;
+            font-size: 0.95em;
+        }
+
+        .warn strong {
+            color: #d32f2f;
+        }
+
+        .success {
+            background: linear-gradient(135deg, #e6f4ea 0%, #f0fef0 100%);
+            padding: 16px;
+            border-left: 5px solid #0f9d58;
+            border-radius: 6px;
+            margin: 15px 0;
+            font-size: 0.95em;
+        }
+
+        .success strong {
+            color: #0f9d58;
+        }
+
+        .checklist {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 6px;
+            margin: 20px 0;
+        }
+
+        .checklist ul {
+            list-style: none;
+        }
+
+        .checklist li {
+            padding: 8px 0;
+            font-size: 0.95em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .checklist li:before {
+            content: "✓";
+            color: #0f9d58;
+            font-weight: bold;
+            font-size: 1.2em;
+            width: 20px;
+            height: 20px;
+            background: #e6f4ea;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .toc {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 6px;
+            margin: 30px 0;
+        }
+
+        .toc h3 {
+            color: #1a73e8;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .toc ul {
+            list-style: none;
+        }
+
+        .toc li {
+            padding: 6px 0;
+            margin-left: 20px;
+        }
+
+        .toc a {
+            color: #1a73e8;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .toc a:hover {
+            text-decoration: underline;
+        }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 30px 40px;
+            text-align: center;
+            color: #666;
+            font-size: 0.9em;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .footer p {
+            margin-bottom: 10px;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 2px 4px;
+            border-radius: 3px;
+            font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .content {
+                padding: 30px 20px;
+            }
+
+            .section h2 {
+                font-size: 1.4em;
+            }
+        }
+
+        print {
+            page-break-after: always;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📘 Amazon SP-API to Google Sheets</h1>
+            <p>Complete Integration Setup & Automation Guide</p>
+        </div>
+
+        <div class="content">
+            <!-- Table of Contents -->
+            <div class="toc">
+                <h3>📑 Quick Navigation</h3>
+                <ul>
+                    <li><a href="#overview">Overview</a></li>
+                    <li><a href="#step1">Step 1: Amazon Developer Setup</a></li>
+                    <li><a href="#step2">Step 2: Create App</a></li>
+                    <li><a href="#step3">Step 3: Get Credentials</a></li>
+                    <li><a href="#step4">Step 4: Authorize App</a></li>
+                    <li><a href="#step5">Step 5: AWS Setup</a></li>
+                    <li><a href="#step6">Step 6: Google Sheets</a></li>
+                    <li><a href="#step7">Step 7: Apps Script</a></li>
+                    <li><a href="#step8">Step 8: Run</a></li>
+                    <li><a href="#step9">Step 9: Automation</a></li>
+                    <li><a href="#errors">Common Errors</a></li>
+                    <li><a href="#checklist">Final Checklist</a></li>
+                </ul>
+            </div>
+
+            <!-- Overview -->
+            <div class="section" id="overview">
+                <h2><span class="emoji">🎯</span> Overview</h2>
+                <p style="font-size: 1em; line-height: 1.8; color: #333; margin: 15px 0;">
+                    This SOP provides step-by-step instructions to automatically sync Amazon Seller Central data to a Google Sheet. 
+                    Once configured, your orders will be pulled automatically and updated on a schedule you define.
+                </p>
+                <div class="success">
+                    <strong>✅ What You'll Get:</strong>
+                    <ul style="margin-top: 10px; margin-left: 20px;">
+                        <li>Automated order data sync from Amazon to Google Sheets</li>
+                        <li>Scheduled updates (hourly, daily, or custom)</li>
+                        <li>Complete order details with timestamps</li>
+                        <li>Real-time dashboard capability</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- STEP 1 -->
+            <div class="section" id="step1">
+                <h2><span class="emoji">🔐</span> Step 1: Amazon Developer Setup</h2>
+                <div class="step-container">
+                    <div class="step"><strong>1.</strong> Login to <strong>Seller Central</strong></div>
+                    <div class="step"><strong>2.</strong> Click <strong>Settings</strong> (Top Right Corner)</div>
+                    <div class="step"><strong>3.</strong> Click <strong>User Permissions</strong></div>
+                    <div class="step"><strong>4.</strong> Scroll to <strong>Developer Access</strong> section</div>
+                    <div class="box">
+                        👉 <strong>You will see a button:</strong> "Register as Developer"
+                    </div>
+                    <div class="step"><strong>5.</strong> Click <strong>Register as Developer</strong></div>
+                    <div class="box">
+                        <strong>Select:</strong>
+                        <ul style="margin-top: 10px; margin-left: 20px;">
+                            <li>Developer Type → <span class="highlight">Private Developer</span></li>
+                            <li>Accept terms and proceed</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 2 -->
+            <div class="section" id="step2">
+                <h2><span class="emoji">🧑‍💻</span> Step 2: Create App</h2>
+                <div class="step-container">
+                    <div class="step"><strong>1.</strong> Go to <strong>Apps & Services → Develop Apps</strong></div>
+                    <div class="step"><strong>2.</strong> Click <strong>Create New App</strong></div>
+                    <div class="box">
+                        <strong>Fill in the following:</strong>
+                        <ul style="margin-top: 10px; margin-left: 20px;">
+                            <li>App Name → <span class="highlight">Amazon-GSheet-Integration</span></li>
+                            <li>App Type → <span class="highlight">Private</span></li>
+                        </ul>
+                    </div>
+                    <div class="step"><strong>3.</strong> Click <strong>Save</strong></div>
+                </div>
+            </div>
+
+            <!-- STEP 3 -->
+            <div class="section" id="step3">
+                <h2><span class="emoji">🔑</span> Step 3: Get Credentials</h2>
+                <div class="step-container">
+                    <div class="box">
+                        <strong>📋 After creating your app, you will receive:</strong>
+                        <ul style="margin-top: 10px; margin-left: 20px;">
+                            <li><strong>Client ID</strong></li>
+                            <li><strong>Client Secret</strong></li>
+                        </ul>
+                    </div>
+                    <div class="warn">
+                        <strong>⚠️ IMPORTANT:</strong> Copy and save these credentials immediately. You will need them later.
+                        <br><br>
+                        <em>Store them in a secure location (password manager, secure notes, etc.)</em>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 4 -->
+            <div class="section" id="step4">
+                <h2><span class="emoji">🔁</span> Step 4: Authorize App</h2>
+                <div class="step-container">
+                    <div class="step"><strong>1.</strong> In your app dashboard, click <strong>Authorize</strong></div>
+                    <div class="step"><strong>2.</strong> Select your seller account from the list</div>
+                    <div class="step"><strong>3.</strong> Confirm permissions</div>
+                    <div class="box">
+                        <strong>👉 You will receive:</strong>
+                        <ul style="margin-top: 10px; margin-left: 20px;">
+                            <li><span class="highlight">Refresh Token</span> (Save this!)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 5 -->
+            <div class="section" id="step5">
+                <h2><span class="emoji">☁️</span> Step 5: AWS Setup</h2>
+                <div class="step-container">
+                    <div class="step"><strong>1.</strong> Login to <strong>AWS Console</strong></div>
+                    <div class="step"><strong>2.</strong> Search for <strong>IAM</strong> in the search bar</div>
+                    <div class="step"><strong>3.</strong> Click <strong>Users → Create User</strong></div>
+                    <div class="box">
+                        <strong>Configuration:</strong>
+                        <ul style="margin-top: 10px; margin-left: 20px;">
+                            <li>✔ Enable <strong>Programmatic Access</strong></li>
+                        </ul>
+                    </div>
+                    <div class="step"><strong>4.</strong> Attach Policy → Select <strong>AdministratorAccess</strong></div>
+                    <div class="step"><strong>5.</strong> Complete user creation</div>
+                    <div class="box">
+                        <strong>👉 You will receive:</strong>
+                        <ul style="margin-top: 10px; margin-left: 20px;">
+                            <li><span class="highlight">AWS Access Key</span></li>
+                            <li><span class="highlight">AWS Secret Key</span></li>
+                        </ul>
+                    </div>
+                    <div class="warn">
+                        <strong>⚠️ IMPORTANT:</strong> Save both keys immediately. AWS will not show them again.
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 6 -->
+            <div class="section" id="step6">
+                <h2><span class="emoji">📊</span> Step 6: Create Google Sheet</h2>
+                <div class="step-container">
+                    <div class="step"><strong>1.</strong> Open <strong>Google Drive</strong> (drive.google.com)</div>
+                    <div class="step"><strong>2.</strong> Click <strong>+ New → Google Sheets</strong></div>
+                    <div class="step"><strong>3.</strong> Name your sheet <strong>"Amazon Orders"</strong> (or your preference)</div>
+                    <div class="success">
+                        <strong>✅ Note:</strong> No setup required for the sheet. The automation script will create all columns and headers automatically.
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 7 -->
+            <div class="section" id="step7">
+                <h2><span class="emoji">⚙️</span> Step 7: Add Apps Script</h2>
+                <div class="step-container">
+                    <div class="step"><strong>1.</strong> In your Google Sheet, click <strong>Extensions → Apps Script</strong></div>
+                    <div class="step"><strong>2.</strong> Delete the default code</div>
+                    <div class="step"><strong>3.</strong> Paste the provided integration script</div>
+                    <div class="box">
+                        <strong>Replace these variables in the script:</strong>
+                        <ul style="margin-top: 10px; margin-left: 20px; font-family: 'Courier New', monospace; font-size: 0.9em;">
+                            <li><strong>CLIENT_ID</strong> = Your Amazon Client ID</li>
+                            <li><strong>CLIENT_SECRET</strong> = Your Amazon Client Secret</li>
+                            <li><strong>REFRESH_TOKEN</strong> = Your Amazon Refresh Token</li>
+                            <li><strong>AWS_ACCESS_KEY</strong> = Your AWS Access Key</li>
+                            <li><strong>AWS_SECRET_KEY</strong> = Your AWS Secret Key</li>
+                        </ul>
+                    </div>
+                    <div class="step"><strong>4.</strong> Click <strong>Save</strong></div>
+                </div>
+            </div>
+
+            <!-- STEP 8 -->
+            <div class="section" id="step8">
+                <h2><span class="emoji">▶️</span> Step 8: Run the Script</h2>
+                <div class="step-container">
+                    <div class="step"><strong>1.</strong> In Apps Script editor, select function <strong>runAmazonSync()</strong> from the dropdown</div>
+                    <div class="step"><strong>2.</strong> Click <strong>Run</strong> button</div>
+                    <div class="step"><strong>3.</strong> A popup will appear asking for <strong>permissions</strong> — click <strong>Allow</strong></div>
+                    <div class="success">
+                        <strong>✅ When successful:</strong>
+                        <ul style="margin-top: 10px; margin-left: 20px;">
+                            <li>Your Google Sheet will be populated with data</li>
+                            <li>Amazon orders will appear in the sheet</li>
+                            <li>Columns will be auto-created with order details</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 9 -->
+            <div class="section" id="step9">
+                <h2><span class="emoji">🔄</span> Step 9: Set Up Automation</h2>
+                <div class="step-container">
+                    <div class="step"><strong>1.</strong> In Apps Script, go to <strong>Triggers</strong> (left sidebar)</div>
+                    <div class="step"><strong>2.</strong> Click <strong>+ Create New Trigger</strong></div>
+                    <div class="box">
+                        <strong>Configure as follows:</strong>
+                        <ul style="margin-top: 10px; margin-left: 20px;">
+                            <li>Function to run → <span class="highlight">runAmazonSync</span></li>
+                            <li>Event source → <span class="highlight">Time-driven</span></li>
+                            <li>Type of time interval → <span class="highlight">Hour timer</span></li>
+                            <li>Interval → <span class="highlight">Every 1 hour</span></li>
+                        </ul>
+                    </div>
+                    <div class="success">
+                        <strong>✅ Result:</strong> Your data will now sync automatically every hour. 
+                        <br><br>
+                        <em>(You can adjust frequency to every 30 minutes, daily, etc. based on your needs)</em>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ERRORS -->
+            <div class="section" id="errors">
+                <h2><span class="emoji">⚠️</span> Common Errors & Solutions</h2>
+                <div style="margin: 20px 0;">
+                    <div class="warn" style="margin-bottom: 15px;">
+                        <strong>❌ Error: "Unauthorized"</strong>
+                        <br><br>
+                        <strong>🔧 Solution:</strong> 
+                        <ul style="margin-top: 10px; margin-left: 20px;">
+                            <li>Check if your Refresh Token is correct</li>
+                            <li>Verify Client ID and Client Secret match your Amazon app</li>
+                            <li>Ensure your app is still authorized in Seller Central</li>
+                        </ul>
+                    </div>
+
+                    <div class="warn" style="margin-bottom: 15px;">
+                        <strong>❌ Error: "Invalid Signature"</strong>
+                        <br><br>
+                        <strong>🔧 Solution:</strong>
+                        <ul style="margin-top: 10px; margin-left: 20px;">
+                            <li>Verify your AWS Access Key and Secret Key are correct</li>
+                            <li>Ensure there are no extra spaces or special characters in the keys</li>
+                            <li>Check that your AWS user has proper permissions</li>
+                        </ul>
+                    </div>
+
+                    <div class="warn" style="margin-bottom: 15px;">
+                        <strong>❌ Error: "No Data Returned"</strong>
+                        <br><br>
+                        <strong>🔧 Solution:</strong>
+                        <ul style="margin-top: 10px; margin-left: 20px;">
+                            <li>Check if your Amazon seller account has recent orders</li>
+                            <li>Verify the date range in the script matches your order dates</li>
+                            <li>Ensure your app has access to the Orders API</li>
+                        </ul>
+                    </div>
+
+                    <div class="warn">
+                        <strong>❌ Error: "Permission Denied"</strong>
+                        <br><br>
+                        <strong>🔧 Solution:</strong>
+                        <ul style="margin-top: 10px; margin-left: 20px;">
+                            <li>Run the script again and authorize all permissions</li>
+                            <li>Check your Google Sheet permissions (make sure you're the owner)</li>
+                            <li>Verify Google Drive API is enabled in your project</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Final Checklist -->
+            <div class="section" id="checklist">
+                <h2><span class="emoji">✅</span> Final Verification Checklist</h2>
+                <div class="checklist">
+                    <ul>
+                        <li>Amazon Developer account created and registered</li>
+                        <li>App created in Seller Central with name "Amazon-GSheet-Integration"</li>
+                        <li>Client ID and Client Secret obtained and saved</li>
+                        <li>App authorized and Refresh Token received</li>
+                        <li>AWS IAM user created with programmatic access</li>
+                        <li>AWS Access Key and Secret Key obtained and saved</li>
+                        <li>Google Sheet created and named</li>
+                        <li>Apps Script added and all credentials replaced in the code</li>
+                        <li>Initial test run successful (data appears in sheet)</li>
+                        <li>Automation trigger created and active</li>
+                        <li>Schedule set to your preferred interval</li>
+                    </ul>
+                </div>
+                <div class="success" style="margin-top: 20px;">
+                    <strong>🎉 You're All Set!</strong> Your Amazon-to-Google Sheets integration is now live and automatically syncing data.
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p><strong>Amazon SP-API Integration Guide</strong></p>
+            <p>Version 1.0 | Last Updated: 2024</p>
+            <p>For support, refer to the troubleshooting section above or contact your administrator.</p>
+        </div>
+    </div>
+</body>
+</html>
