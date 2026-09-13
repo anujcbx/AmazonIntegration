@@ -1,539 +1,330 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Amazon SP-API → Google Sheets Integration SOP</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            padding: 40px 20px;
-            min-height: 100vh;
-        }
-
-        .container {
-            max-width: 900px;
-            margin: 0 auto;
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-            overflow: hidden;
-        }
-
-        .header {
-            background: linear-gradient(135deg, #1a73e8 0%, #185abc 100%);
-            color: white;
-            padding: 50px 40px;
-            text-align: center;
-        }
-
-        .header h1 {
-            font-size: 2.5em;
-            margin-bottom: 10px;
-            font-weight: 700;
-        }
-
-        .header p {
-            font-size: 1.1em;
-            opacity: 0.95;
-            font-weight: 300;
-        }
-
-        .content {
-            padding: 50px 40px;
-        }
-
-        .section {
-            margin-bottom: 40px;
-            scroll-margin-top: 100px;
-        }
-
-        .section h2 {
-            color: #1a73e8;
-            font-size: 1.8em;
-            margin-bottom: 20px;
-            padding-bottom: 10px;
-            border-bottom: 3px solid #e8f0fe;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .section h2 .emoji {
-            font-size: 1.3em;
-        }
-
-        .step-container {
-            margin: 20px 0;
-        }
-
-        .step {
-            background: #f8f9fa;
-            padding: 12px 16px;
-            margin: 8px 0;
-            border-left: 4px solid #1a73e8;
-            border-radius: 4px;
-            font-size: 0.95em;
-            line-height: 1.6;
-        }
-
-        .step strong {
-            color: #1a73e8;
-            font-weight: 600;
-        }
-
-        .box {
-            background: linear-gradient(135deg, #e8f0fe 0%, #f0f4ff 100%);
-            padding: 16px;
-            border-left: 5px solid #1a73e8;
-            border-radius: 6px;
-            margin: 15px 0;
-            font-size: 0.95em;
-        }
-
-        .box strong {
-            color: #1a73e8;
-        }
-
-        .warn {
-            background: linear-gradient(135deg, #fdecea 0%, #fff5f0 100%);
-            padding: 16px;
-            border-left: 5px solid #d32f2f;
-            border-radius: 6px;
-            margin: 15px 0;
-            font-size: 0.95em;
-        }
-
-        .warn strong {
-            color: #d32f2f;
-        }
-
-        .success {
-            background: linear-gradient(135deg, #e6f4ea 0%, #f0fef0 100%);
-            padding: 16px;
-            border-left: 5px solid #0f9d58;
-            border-radius: 6px;
-            margin: 15px 0;
-            font-size: 0.95em;
-        }
-
-        .success strong {
-            color: #0f9d58;
-        }
-
-        .checklist {
-            background: #f8f9fa;
-            padding: 20px;
-            border-radius: 6px;
-            margin: 20px 0;
-        }
-
-        .checklist ul {
-            list-style: none;
-        }
-
-        .checklist li {
-            padding: 8px 0;
-            font-size: 0.95em;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .checklist li:before {
-            content: "✓";
-            color: #0f9d58;
-            font-weight: bold;
-            font-size: 1.2em;
-            width: 20px;
-            height: 20px;
-            background: #e6f4ea;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-
-        .toc {
-            background: #f8f9fa;
-            padding: 20px;
-            border-radius: 6px;
-            margin: 30px 0;
-        }
-
-        .toc h3 {
-            color: #1a73e8;
-            margin-bottom: 15px;
-            font-size: 1.2em;
-        }
-
-        .toc ul {
-            list-style: none;
-        }
-
-        .toc li {
-            padding: 6px 0;
-            margin-left: 20px;
-        }
-
-        .toc a {
-            color: #1a73e8;
-            text-decoration: none;
-            font-weight: 500;
-        }
-
-        .toc a:hover {
-            text-decoration: underline;
-        }
-
-        .footer {
-            background: #f8f9fa;
-            padding: 30px 40px;
-            text-align: center;
-            color: #666;
-            font-size: 0.9em;
-            border-top: 1px solid #e0e0e0;
-        }
-
-        .footer p {
-            margin-bottom: 10px;
-        }
-
-        .highlight {
-            background: #fff3cd;
-            padding: 2px 4px;
-            border-radius: 3px;
-            font-weight: 500;
-        }
-
-        @media (max-width: 768px) {
-            .header h1 {
-                font-size: 1.8em;
-            }
-
-            .content {
-                padding: 30px 20px;
-            }
-
-            .section h2 {
-                font-size: 1.4em;
-            }
-        }
-
-        print {
-            page-break-after: always;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plant 1 Manufacturing ERP — System Architecture</title>
+<style>
+:root{
+  --navy:#0b1730; --blue:#2477d4; --blue2:#eaf3ff; --ink:#172033;
+  --muted:#667085; --line:#dfe5ee; --bg:#f6f8fb; --white:#fff;
+  --green:#138a5b; --greenbg:#eaf8f1; --orange:#b96b00; --orangebg:#fff5e6;
+  --purple:#7048c8; --purplebg:#f2edff; --red:#c83a3a; --redbg:#fff0f0;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+header{background:linear-gradient(135deg,#0b1730,#173a6b);color:white;padding:46px 6vw 38px}
+.header-inner{max-width:1250px;margin:auto}
+.eyebrow{text-transform:uppercase;letter-spacing:2px;font-size:12px;opacity:.75;font-weight:700}
+h1{font-size:42px;line-height:1.1;margin:10px 0 12px}
+.subtitle{font-size:18px;max-width:900px;opacity:.9}
+.badges{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.badge{padding:7px 12px;border:1px solid rgba(255,255,255,.25);border-radius:999px;font-size:13px;background:rgba(255,255,255,.08)}
+.layout{display:grid;grid-template-columns:235px 1fr;max-width:1450px;margin:auto}
+nav{position:sticky;top:0;height:100vh;background:#fff;border-right:1px solid var(--line);padding:24px 14px}
+nav h3{font-size:12px;text-transform:uppercase;color:#98a2b3;padding:0 12px;margin:8px 0}
+nav a{display:block;padding:10px 12px;border-radius:9px;color:#344054;text-decoration:none;font-size:14px;margin:3px 0}
+nav a:hover{background:var(--blue2);color:var(--blue);font-weight:600}
+main{padding:34px 5vw 70px;max-width:1200px;width:100%;margin:auto}
+section{margin-bottom:48px;scroll-margin-top:25px}
+h2{font-size:28px;margin:0 0 8px}
+h3{margin:0 0 7px}
+.lead{color:var(--muted);margin:0 0 20px}
+.card{background:white;border:1px solid var(--line);border-radius:15px;padding:20px;box-shadow:0 4px 16px rgba(16,24,40,.04)}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpi{padding:18px;border-radius:13px;background:white;border:1px solid var(--line)}
+.kpi strong{font-size:25px;display:block;color:var(--navy)}
+.kpi span{color:var(--muted);font-size:13px}
+.flow{display:flex;align-items:stretch;gap:8px;overflow:auto;padding:5px 2px 12px}
+.step{min-width:150px;background:white;border:1px solid var(--line);border-radius:13px;padding:15px;text-align:center}
+.step .num{width:27px;height:27px;border-radius:50%;background:var(--blue);color:white;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.arrow{align-self:center;color:#98a2b3;font-size:22px}
+.module{position:relative;transition:.18s}
+.module:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(16,24,40,.08)}
+.module .tag{position:absolute;right:14px;top:14px;font-size:11px;padding:4px 8px;border-radius:999px;background:var(--blue2);color:var(--blue);font-weight:700}
+.module ul{padding-left:18px;margin:10px 0 0;color:#475467;font-size:14px}
+.module a{color:inherit;text-decoration:none}
+.layer{border-left:5px solid var(--blue);padding-left:17px}
+.layer.green{border-color:var(--green)}
+.layer.orange{border-color:var(--orange)}
+.layer.purple{border-color:var(--purple)}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;background:white;min-width:700px}
+th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}
+th{background:#f8fafc;color:#475467;font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+.callout{background:linear-gradient(135deg,#eef6ff,#fff);border:1px solid #cfe2ff;border-radius:15px;padding:20px}
+.callout strong{color:var(--navy)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:#475467}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+svg{width:100%;height:auto;background:white;border:1px solid var(--line);border-radius:15px}
+.small{font-size:12px;color:var(--muted)}
+footer{text-align:center;color:#98a2b3;font-size:12px;padding:25px}
+@media(max-width:850px){
+  .layout{display:block}
+  nav{position:relative;height:auto;border-right:0;border-bottom:1px solid var(--line);display:flex;overflow:auto;gap:5px}
+  nav h3{display:none}
+  nav a{white-space:nowrap}
+  h1{font-size:32px}.g3,.g4{grid-template-columns:1fr}.g2{grid-template-columns:1fr}
+}
+@media print{
+  nav{display:none}.layout{display:block}header{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .card{break-inside:avoid;box-shadow:none}section{break-inside:avoid}
+  body{background:white}main{max-width:none}
+}
+</style>
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <h1>📘 Amazon SP-API to Google Sheets</h1>
-            <p>Complete Integration Setup & Automation Guide</p>
-        </div>
 
-        <div class="content">
-            <!-- Table of Contents -->
-            <div class="toc">
-                <h3>📑 Quick Navigation</h3>
-                <ul>
-                    <li><a href="#overview">Overview</a></li>
-                    <li><a href="#step1">Step 1: Amazon Developer Setup</a></li>
-                    <li><a href="#step2">Step 2: Create App</a></li>
-                    <li><a href="#step3">Step 3: Get Credentials</a></li>
-                    <li><a href="#step4">Step 4: Authorize App</a></li>
-                    <li><a href="#step5">Step 5: AWS Setup</a></li>
-                    <li><a href="#step6">Step 6: Google Sheets</a></li>
-                    <li><a href="#step7">Step 7: Apps Script</a></li>
-                    <li><a href="#step8">Step 8: Run</a></li>
-                    <li><a href="#step9">Step 9: Automation</a></li>
-                    <li><a href="#errors">Common Errors</a></li>
-                    <li><a href="#checklist">Final Checklist</a></li>
-                </ul>
-            </div>
+<header>
+<div class="header-inner">
+  <div class="eyebrow">Management Architecture • Version 1</div>
+  <h1>Plant 1 Manufacturing ERP</h1>
+  <p class="subtitle">A single, interconnected operating system for Purchase → Receipt → Store → Job Work → Department Transfers → Production Transfer → DSM → Management Dashboard.</p>
+  <div class="badges">
+    <span class="badge">Plant 1</span><span class="badge">Multi-Plant Ready</span>
+    <span class="badge">Real-Time Inventory</span><span class="badge">Traceability</span>
+    <span class="badge">Working Capital Visibility</span><span class="badge">DSM Planning</span>
+  </div>
+</div>
+</header>
 
-            <!-- Overview -->
-            <div class="section" id="overview">
-                <h2><span class="emoji">🎯</span> Overview</h2>
-                <p style="font-size: 1em; line-height: 1.8; color: #333; margin: 15px 0;">
-                    This SOP provides step-by-step instructions to automatically sync Amazon Seller Central data to a Google Sheet. 
-                    Once configured, your orders will be pulled automatically and updated on a schedule you define.
-                </p>
-                <div class="success">
-                    <strong>✅ What You'll Get:</strong>
-                    <ul style="margin-top: 10px; margin-left: 20px;">
-                        <li>Automated order data sync from Amazon to Google Sheets</li>
-                        <li>Scheduled updates (hourly, daily, or custom)</li>
-                        <li>Complete order details with timestamps</li>
-                        <li>Real-time dashboard capability</li>
-                    </ul>
-                </div>
-            </div>
+<div class="layout">
+<nav>
+  <h3>Navigate</h3>
+  <a href="#overview">01 Overview</a>
+  <a href="#architecture">02 Architecture</a>
+  <a href="#workflow">03 End-to-End Flow</a>
+  <a href="#modules">04 Modules</a>
+  <a href="#inventory">05 Inventory Engine</a>
+  <a href="#dsm">06 DSM Report</a>
+  <a href="#dashboard">07 Dashboard</a>
+  <a href="#masters">08 Master Data</a>
+  <a href="#controls">09 Controls</a>
+  <a href="#future">10 Future Ready</a>
+</nav>
 
-            <!-- STEP 1 -->
-            <div class="section" id="step1">
-                <h2><span class="emoji">🔐</span> Step 1: Amazon Developer Setup</h2>
-                <div class="step-container">
-                    <div class="step"><strong>1.</strong> Login to <strong>Seller Central</strong></div>
-                    <div class="step"><strong>2.</strong> Click <strong>Settings</strong> (Top Right Corner)</div>
-                    <div class="step"><strong>3.</strong> Click <strong>User Permissions</strong></div>
-                    <div class="step"><strong>4.</strong> Scroll to <strong>Developer Access</strong> section</div>
-                    <div class="box">
-                        👉 <strong>You will see a button:</strong> "Register as Developer"
-                    </div>
-                    <div class="step"><strong>5.</strong> Click <strong>Register as Developer</strong></div>
-                    <div class="box">
-                        <strong>Select:</strong>
-                        <ul style="margin-top: 10px; margin-left: 20px;">
-                            <li>Developer Type → <span class="highlight">Private Developer</span></li>
-                            <li>Accept terms and proceed</li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
+<main>
 
-            <!-- STEP 2 -->
-            <div class="section" id="step2">
-                <h2><span class="emoji">🧑‍💻</span> Step 2: Create App</h2>
-                <div class="step-container">
-                    <div class="step"><strong>1.</strong> Go to <strong>Apps & Services → Develop Apps</strong></div>
-                    <div class="step"><strong>2.</strong> Click <strong>Create New App</strong></div>
-                    <div class="box">
-                        <strong>Fill in the following:</strong>
-                        <ul style="margin-top: 10px; margin-left: 20px;">
-                            <li>App Name → <span class="highlight">Amazon-GSheet-Integration</span></li>
-                            <li>App Type → <span class="highlight">Private</span></li>
-                        </ul>
-                    </div>
-                    <div class="step"><strong>3.</strong> Click <strong>Save</strong></div>
-                </div>
-            </div>
+<section id="overview">
+<h2>01. Executive Overview</h2>
+<p class="lead">The system is designed as one connected Plant-1 ERP—not as a collection of independent forms.</p>
+<div class="grid g4">
+  <div class="kpi"><strong>01</strong><span>Purchase & Receiving</span></div>
+  <div class="kpi"><strong>02</strong><span>Inventory & Stores</span></div>
+  <div class="kpi"><strong>03</strong><span>Job Work & Transfers</span></div>
+  <div class="kpi"><strong>04</strong><span>DSM & Management</span></div>
+</div>
+<br>
+<div class="callout"><strong>Core principle:</strong> every movement of material creates a traceable transaction and automatically updates the relevant stock position. The same Product, Part Number, Supplier, UOM and Department masters are reused everywhere.</div>
+</section>
 
-            <!-- STEP 3 -->
-            <div class="section" id="step3">
-                <h2><span class="emoji">🔑</span> Step 3: Get Credentials</h2>
-                <div class="step-container">
-                    <div class="box">
-                        <strong>📋 After creating your app, you will receive:</strong>
-                        <ul style="margin-top: 10px; margin-left: 20px;">
-                            <li><strong>Client ID</strong></li>
-                            <li><strong>Client Secret</strong></li>
-                        </ul>
-                    </div>
-                    <div class="warn">
-                        <strong>⚠️ IMPORTANT:</strong> Copy and save these credentials immediately. You will need them later.
-                        <br><br>
-                        <em>Store them in a secure location (password manager, secure notes, etc.)</em>
-                    </div>
-                </div>
-            </div>
+<section id="architecture">
+<h2>02. System Architecture</h2>
+<p class="lead">Management view of how the major layers connect.</p>
+<svg viewBox="0 0 1100 620" role="img" aria-label="Plant 1 ERP architecture diagram">
+<defs>
+ <marker id="m" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L10,3 L0,6 z" fill="#2477d4"/></marker>
+</defs>
+<rect x="45" y="35" width="1010" height="90" rx="18" fill="#eaf3ff" stroke="#2477d4"/>
+<text x="550" y="67" text-anchor="middle" font-size="20" font-weight="700" fill="#0b1730">MASTER DATA &amp; CONTROL LAYER</text>
+<text x="550" y="96" text-anchor="middle" font-size="14" fill="#475467">Products • Categories • Sub Products • Part Numbers • Suppliers • Rates • UOM • Departments • Plants • Users</text>
 
-            <!-- STEP 4 -->
-            <div class="section" id="step4">
-                <h2><span class="emoji">🔁</span> Step 4: Authorize App</h2>
-                <div class="step-container">
-                    <div class="step"><strong>1.</strong> In your app dashboard, click <strong>Authorize</strong></div>
-                    <div class="step"><strong>2.</strong> Select your seller account from the list</div>
-                    <div class="step"><strong>3.</strong> Confirm permissions</div>
-                    <div class="box">
-                        <strong>👉 You will receive:</strong>
-                        <ul style="margin-top: 10px; margin-left: 20px;">
-                            <li><span class="highlight">Refresh Token</span> (Save this!)</li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
+<rect x="45" y="165" width="310" height="115" rx="16" fill="#fff" stroke="#dfe5ee"/>
+<text x="200" y="198" text-anchor="middle" font-size="18" font-weight="700">PROCUREMENT</text>
+<text x="200" y="225" text-anchor="middle" font-size="13" fill="#667085">Place Order</text>
+<text x="200" y="247" text-anchor="middle" font-size="13" fill="#667085">Receive Order / GRN</text>
+<text x="200" y="269" text-anchor="middle" font-size="13" fill="#667085">Supplier &amp; Rate</text>
 
-            <!-- STEP 5 -->
-            <div class="section" id="step5">
-                <h2><span class="emoji">☁️</span> Step 5: AWS Setup</h2>
-                <div class="step-container">
-                    <div class="step"><strong>1.</strong> Login to <strong>AWS Console</strong></div>
-                    <div class="step"><strong>2.</strong> Search for <strong>IAM</strong> in the search bar</div>
-                    <div class="step"><strong>3.</strong> Click <strong>Users → Create User</strong></div>
-                    <div class="box">
-                        <strong>Configuration:</strong>
-                        <ul style="margin-top: 10px; margin-left: 20px;">
-                            <li>✔ Enable <strong>Programmatic Access</strong></li>
-                        </ul>
-                    </div>
-                    <div class="step"><strong>4.</strong> Attach Policy → Select <strong>AdministratorAccess</strong></div>
-                    <div class="step"><strong>5.</strong> Complete user creation</div>
-                    <div class="box">
-                        <strong>👉 You will receive:</strong>
-                        <ul style="margin-top: 10px; margin-left: 20px;">
-                            <li><span class="highlight">AWS Access Key</span></li>
-                            <li><span class="highlight">AWS Secret Key</span></li>
-                        </ul>
-                    </div>
-                    <div class="warn">
-                        <strong>⚠️ IMPORTANT:</strong> Save both keys immediately. AWS will not show them again.
-                    </div>
-                </div>
-            </div>
+<rect x="395" y="165" width="310" height="115" rx="16" fill="#fff" stroke="#dfe5ee"/>
+<text x="550" y="198" text-anchor="middle" font-size="18" font-weight="700">MATERIAL MOVEMENT</text>
+<text x="550" y="225" text-anchor="middle" font-size="13" fill="#667085">Job Work Out / In</text>
+<text x="550" y="247" text-anchor="middle" font-size="13" fill="#667085">Inter Department Transfer</text>
+<text x="550" y="269" text-anchor="middle" font-size="13" fill="#667085">Plant 1 → Plant 2</text>
 
-            <!-- STEP 6 -->
-            <div class="section" id="step6">
-                <h2><span class="emoji">📊</span> Step 6: Create Google Sheet</h2>
-                <div class="step-container">
-                    <div class="step"><strong>1.</strong> Open <strong>Google Drive</strong> (drive.google.com)</div>
-                    <div class="step"><strong>2.</strong> Click <strong>+ New → Google Sheets</strong></div>
-                    <div class="step"><strong>3.</strong> Name your sheet <strong>"Amazon Orders"</strong> (or your preference)</div>
-                    <div class="success">
-                        <strong>✅ Note:</strong> No setup required for the sheet. The automation script will create all columns and headers automatically.
-                    </div>
-                </div>
-            </div>
+<rect x="745" y="165" width="310" height="115" rx="16" fill="#fff" stroke="#dfe5ee"/>
+<text x="900" y="198" text-anchor="middle" font-size="18" font-weight="700">PLANNING &amp; CONTROL</text>
+<text x="900" y="225" text-anchor="middle" font-size="13" fill="#667085">DSM Monthly Plan</text>
+<text x="900" y="247" text-anchor="middle" font-size="13" fill="#667085">Pending Orders</text>
+<text x="900" y="269" text-anchor="middle" font-size="13" fill="#667085">Alerts &amp; Approvals</text>
 
-            <!-- STEP 7 -->
-            <div class="section" id="step7">
-                <h2><span class="emoji">⚙️</span> Step 7: Add Apps Script</h2>
-                <div class="step-container">
-                    <div class="step"><strong>1.</strong> In your Google Sheet, click <strong>Extensions → Apps Script</strong></div>
-                    <div class="step"><strong>2.</strong> Delete the default code</div>
-                    <div class="step"><strong>3.</strong> Paste the provided integration script</div>
-                    <div class="box">
-                        <strong>Replace these variables in the script:</strong>
-                        <ul style="margin-top: 10px; margin-left: 20px; font-family: 'Courier New', monospace; font-size: 0.9em;">
-                            <li><strong>CLIENT_ID</strong> = Your Amazon Client ID</li>
-                            <li><strong>CLIENT_SECRET</strong> = Your Amazon Client Secret</li>
-                            <li><strong>REFRESH_TOKEN</strong> = Your Amazon Refresh Token</li>
-                            <li><strong>AWS_ACCESS_KEY</strong> = Your AWS Access Key</li>
-                            <li><strong>AWS_SECRET_KEY</strong> = Your AWS Secret Key</li>
-                        </ul>
-                    </div>
-                    <div class="step"><strong>4.</strong> Click <strong>Save</strong></div>
-                </div>
-            </div>
+<line x1="550" y1="125" x2="200" y2="165" stroke="#2477d4" stroke-width="2" marker-end="url(#m)"/>
+<line x1="550" y1="125" x2="550" y2="165" stroke="#2477d4" stroke-width="2" marker-end="url(#m)"/>
+<line x1="550" y1="125" x2="900" y2="165" stroke="#2477d4" stroke-width="2" marker-end="url(#m)"/>
 
-            <!-- STEP 8 -->
-            <div class="section" id="step8">
-                <h2><span class="emoji">▶️</span> Step 8: Run the Script</h2>
-                <div class="step-container">
-                    <div class="step"><strong>1.</strong> In Apps Script editor, select function <strong>runAmazonSync()</strong> from the dropdown</div>
-                    <div class="step"><strong>2.</strong> Click <strong>Run</strong> button</div>
-                    <div class="step"><strong>3.</strong> A popup will appear asking for <strong>permissions</strong> — click <strong>Allow</strong></div>
-                    <div class="success">
-                        <strong>✅ When successful:</strong>
-                        <ul style="margin-top: 10px; margin-left: 20px;">
-                            <li>Your Google Sheet will be populated with data</li>
-                            <li>Amazon orders will appear in the sheet</li>
-                            <li>Columns will be auto-created with order details</li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
+<rect x="120" y="330" width="860" height="105" rx="18" fill="#0b1730"/>
+<text x="550" y="365" text-anchor="middle" font-size="21" font-weight="700" fill="#fff">CENTRAL INVENTORY LEDGER</text>
+<text x="550" y="393" text-anchor="middle" font-size="14" fill="#d9e6f7">Every inward, outward, transfer, job-work and adjustment creates a traceable stock movement.</text>
+<text x="550" y="416" text-anchor="middle" font-size="13" fill="#9fb8d8">Plant • Department • Warehouse • Part No • Batch/Lot • UOM • Qty In • Qty Out • Rate • Value • User • Time</text>
 
-            <!-- STEP 9 -->
-            <div class="section" id="step9">
-                <h2><span class="emoji">🔄</span> Step 9: Set Up Automation</h2>
-                <div class="step-container">
-                    <div class="step"><strong>1.</strong> In Apps Script, go to <strong>Triggers</strong> (left sidebar)</div>
-                    <div class="step"><strong>2.</strong> Click <strong>+ Create New Trigger</strong></div>
-                    <div class="box">
-                        <strong>Configure as follows:</strong>
-                        <ul style="margin-top: 10px; margin-left: 20px;">
-                            <li>Function to run → <span class="highlight">runAmazonSync</span></li>
-                            <li>Event source → <span class="highlight">Time-driven</span></li>
-                            <li>Type of time interval → <span class="highlight">Hour timer</span></li>
-                            <li>Interval → <span class="highlight">Every 1 hour</span></li>
-                        </ul>
-                    </div>
-                    <div class="success">
-                        <strong>✅ Result:</strong> Your data will now sync automatically every hour. 
-                        <br><br>
-                        <em>(You can adjust frequency to every 30 minutes, daily, etc. based on your needs)</em>
-                    </div>
-                </div>
-            </div>
+<line x1="200" y1="280" x2="330" y2="330" stroke="#2477d4" stroke-width="2" marker-end="url(#m)"/>
+<line x1="550" y1="280" x2="550" y2="330" stroke="#2477d4" stroke-width="2" marker-end="url(#m)"/>
+<line x1="900" y1="280" x2="770" y2="330" stroke="#2477d4" stroke-width="2" marker-end="url(#m)"/>
 
-            <!-- ERRORS -->
-            <div class="section" id="errors">
-                <h2><span class="emoji">⚠️</span> Common Errors & Solutions</h2>
-                <div style="margin: 20px 0;">
-                    <div class="warn" style="margin-bottom: 15px;">
-                        <strong>❌ Error: "Unauthorized"</strong>
-                        <br><br>
-                        <strong>🔧 Solution:</strong> 
-                        <ul style="margin-top: 10px; margin-left: 20px;">
-                            <li>Check if your Refresh Token is correct</li>
-                            <li>Verify Client ID and Client Secret match your Amazon app</li>
-                            <li>Ensure your app is still authorized in Seller Central</li>
-                        </ul>
-                    </div>
+<rect x="45" y="485" width="315" height="90" rx="16" fill="#eaf8f1" stroke="#138a5b"/>
+<text x="202" y="518" text-anchor="middle" font-size="18" font-weight="700" fill="#126b4a">OPERATIONAL VIEWS</text>
+<text x="202" y="546" text-anchor="middle" font-size="13" fill="#475467">Store Stock • Department Stock • Pending</text>
 
-                    <div class="warn" style="margin-bottom: 15px;">
-                        <strong>❌ Error: "Invalid Signature"</strong>
-                        <br><br>
-                        <strong>🔧 Solution:</strong>
-                        <ul style="margin-top: 10px; margin-left: 20px;">
-                            <li>Verify your AWS Access Key and Secret Key are correct</li>
-                            <li>Ensure there are no extra spaces or special characters in the keys</li>
-                            <li>Check that your AWS user has proper permissions</li>
-                        </ul>
-                    </div>
+<rect x="392" y="485" width="315" height="90" rx="16" fill="#f2edff" stroke="#7048c8"/>
+<text x="550" y="518" text-anchor="middle" font-size="18" font-weight="700" fill="#5b35a7">MANAGEMENT</text>
+<text x="550" y="546" text-anchor="middle" font-size="13" fill="#475467">Spend • Working Capital • KPI • Trends</text>
 
-                    <div class="warn" style="margin-bottom: 15px;">
-                        <strong>❌ Error: "No Data Returned"</strong>
-                        <br><br>
-                        <strong>🔧 Solution:</strong>
-                        <ul style="margin-top: 10px; margin-left: 20px;">
-                            <li>Check if your Amazon seller account has recent orders</li>
-                            <li>Verify the date range in the script matches your order dates</li>
-                            <li>Ensure your app has access to the Orders API</li>
-                        </ul>
-                    </div>
+<rect x="740" y="485" width="315" height="90" rx="16" fill="#fff5e6" stroke="#b96b00"/>
+<text x="897" y="518" text-anchor="middle" font-size="18" font-weight="700" fill="#945600">REPORTING</text>
+<text x="897" y="546" text-anchor="middle" font-size="13" fill="#475467">DSM vs Actual • Stock • Purchase • Transfers</text>
 
-                    <div class="warn">
-                        <strong>❌ Error: "Permission Denied"</strong>
-                        <br><br>
-                        <strong>🔧 Solution:</strong>
-                        <ul style="margin-top: 10px; margin-left: 20px;">
-                            <li>Run the script again and authorize all permissions</li>
-                            <li>Check your Google Sheet permissions (make sure you're the owner)</li>
-                            <li>Verify Google Drive API is enabled in your project</li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
+<line x1="550" y1="435" x2="202" y2="485" stroke="#2477d4" stroke-width="2" marker-end="url(#m)"/>
+<line x1="550" y1="435" x2="550" y2="485" stroke="#2477d4" stroke-width="2" marker-end="url(#m)"/>
+<line x1="550" y1="435" x2="897" y2="485" stroke="#2477d4" stroke-width="2" marker-end="url(#m)"/>
+</svg>
+</section>
 
-            <!-- Final Checklist -->
-            <div class="section" id="checklist">
-                <h2><span class="emoji">✅</span> Final Verification Checklist</h2>
-                <div class="checklist">
-                    <ul>
-                        <li>Amazon Developer account created and registered</li>
-                        <li>App created in Seller Central with name "Amazon-GSheet-Integration"</li>
-                        <li>Client ID and Client Secret obtained and saved</li>
-                        <li>App authorized and Refresh Token received</li>
-                        <li>AWS IAM user created with programmatic access</li>
-                        <li>AWS Access Key and Secret Key obtained and saved</li>
-                        <li>Google Sheet created and named</li>
-                        <li>Apps Script added and all credentials replaced in the code</li>
-                        <li>Initial test run successful (data appears in sheet)</li>
-                        <li>Automation trigger created and active</li>
-                        <li>Schedule set to your preferred interval</li>
-                    </ul>
-                </div>
-                <div class="success" style="margin-top: 20px;">
-                    <strong>🎉 You're All Set!</strong> Your Amazon-to-Google Sheets integration is now live and automatically syncing data.
-                </div>
-            </div>
-        </div>
+<section id="workflow">
+<h2>03. End-to-End Plant 1 Flow</h2>
+<p class="lead">The complete operational chain. Click any module in the left navigation to jump to its detail.</p>
+<div class="flow">
+<div class="step"><span class="num">1</span><h3>Place Order</h3><div class="small">Create PO</div></div><div class="arrow">→</div>
+<div class="step"><span class="num">2</span><h3>Receive Order</h3><div class="small">GRN / actual receipt</div></div><div class="arrow">→</div>
+<div class="step"><span class="num">3</span><h3>Store Stock</h3><div class="small">Inventory increases</div></div><div class="arrow">→</div>
+<div class="step"><span class="num">4</span><h3>Job Work Out</h3><div class="small">Send to vendor</div></div><div class="arrow">→</div>
+<div class="step"><span class="num">5</span><h3>Job Work In</h3><div class="small">Receive processed item</div></div><div class="arrow">→</div>
+<div class="step"><span class="num">6</span><h3>Dept Transfer</h3><div class="small">Store ↔ departments</div></div><div class="arrow">→</div>
+<div class="step"><span class="num">7</span><h3>Plant Transfer</h3><div class="small">Plant 1 → Plant 2</div></div>
+</div>
+<div class="card layer"><b>Planning layer:</b> DSM defines monthly delivery requirements by Part Number and destination; the system compares planned quantities against actual delivery/dispatch.</div>
+</section>
 
-        <div class="footer">
-            <p><strong>Amazon SP-API Integration Guide</strong></p>
-            <p>Version 1.0 | Last Updated: 2024</p>
-            <p>For support, refer to the troubleshooting section above or contact your administrator.</p>
-        </div>
-    </div>
+<section id="modules">
+<h2>04. Core Modules</h2>
+<p class="lead">Each module is connected to the same transaction and master-data engine.</p>
+<div class="grid g2">
+<div class="card module"><span class="tag">PROCUREMENT</span><h3>Place Order</h3><ul><li>Material category → Product → Sub Product → Sub Product 2</li><li>Supplier, UOM, quantity, agreed rate and expected delivery</li><li>Creates pending order; no stock movement</li></ul></div>
+<div class="card module"><span class="tag">INWARD</span><h3>Receive Order / GRN</h3><ul><li>Pulls pending POs automatically</li><li>Supports partial and multiple receipts</li><li>Actual quantity/rate and invoice capture</li><li>Automatically increases store stock</li></ul></div>
+<div class="card module"><span class="tag">OUTWARD</span><h3>Job Work Out</h3><ul><li>Send material from store to external job worker</li><li>Checks available stock before issue</li><li>Creates in-transit job-work quantity</li><li>Tracks process, challan and expected return</li></ul></div>
+<div class="card module"><span class="tag">INWARD</span><h3>Job Work In</h3><ul><li>Shows pending Job Work Out records</li><li>Actual received, rejected and scrap quantities</li><li>Supports partial receipt</li><li>Returns accepted quantity to configured destination stock</li></ul></div>
+<div class="card module"><span class="tag">TRANSFER</span><h3>Inter Department Transfer</h3><ul><li>Store → Mixing / Shot Blasting / Production / Quality / other departments</li><li>Department → Department supported</li><li>Source stock validation</li><li>Pending / Sent / Received / Rejected status</li></ul></div>
+<div class="card module"><span class="tag">MULTI-PLANT</span><h3>Production Transfer</h3><ul><li>Plant 1 → Plant 2</li><li>In-transit tracking</li><li>Destination receipt confirmation</li><li>Plant-wise inventory visibility</li></ul></div>
+</div>
+</section>
+
+<section id="inventory">
+<h2>05. Inventory Engine</h2>
+<p class="lead">The inventory ledger is the backbone of the ERP.</p>
+<div class="grid g3">
+<div class="card layer green"><h3>Store Stock</h3><p class="small">Material physically available in Plant 1 Store.</p><b>Available • Reserved • In Transit</b></div>
+<div class="card layer purple"><h3>Department Stock</h3><p class="small">Independent balances for Mixing, Shot Blasting, Production, Quality and other locations.</p><b>Source → Destination</b></div>
+<div class="card layer orange"><h3>Job Work Stock</h3><p class="small">Material currently outside the plant with a job worker.</p><b>Sent • Received • Pending</b></div>
+</div><br>
+<div class="table-wrap">
+<table>
+<tr><th>Movement</th><th>Source</th><th>Destination</th><th>Stock Effect</th></tr>
+<tr><td>Purchase Receipt</td><td>Supplier</td><td>Plant 1 Store</td><td>Store + Qty</td></tr>
+<tr><td>Job Work Out</td><td>Store</td><td>Job Worker / In Transit</td><td>Store − Qty</td></tr>
+<tr><td>Job Work In</td><td>Job Worker</td><td>Store / configured location</td><td>Destination + Qty</td></tr>
+<tr><td>Department Transfer</td><td>Source Department</td><td>Destination Department</td><td>Source − / Destination +</td></tr>
+<tr><td>Plant Transfer</td><td>Plant 1</td><td>Plant 2 / In Transit</td><td>Source − / Transit +</td></tr>
+<tr><td>Scrap / Adjustment</td><td>Applicable stock</td><td>Adjustment</td><td>Ledger-controlled</td></tr>
+</table>
+</div>
+<br>
+<div class="card"><b>Tracked separately:</b> Ordered Qty • Received Qty • Available Qty • Reserved Qty • Department Qty • Job Work Qty • In Transit Qty • Rejected Qty • Scrap Qty • Current Balance • Stock Value.</div>
+</section>
+
+<section id="dsm">
+<h2>06. DSM — Monthly Delivery Planning</h2>
+<p class="lead">DSM converts the management requirement into a month-wise, destination-wise delivery plan.</p>
+<div class="grid g2">
+<div class="card">
+<h3>Planning Dimensions</h3>
+<ul>
+<li>Month & Year</li><li>Part Number</li><li>Description</li><li>Destination / Customer / Person</li><li>Required Qty</li><li>Total Planned Qty</li>
+</ul>
+</div>
+<div class="card">
+<h3>Management Comparison</h3>
+<ul>
+<li>DSM Planned Qty</li><li>Actual Qty Sent / Delivered</li><li>Pending Qty</li><li>Achievement %</li><li>Completed / Partial / Pending / Over Delivered</li>
+</ul>
+</div>
+</div><br>
+<div class="table-wrap">
+<table>
+<tr><th>Part No</th><th>Description</th><th>M&M Chakan</th><th>M&M Kandivali</th><th>M&M Nashik</th><th>M&M Haridwar</th><th>Total</th></tr>
+<tr><td>0107FG0480N-VP-683</td><td>RUBBER HOLE PLUG</td><td>8,057</td><td>12,000</td><td>180,000</td><td>15,000</td><td><b>215,057</b></td></tr>
+<tr><td colspan="7" class="small">Destination columns are configurable in DSM Settings; the example reflects the attached management-report format.</td></tr>
+</table>
+</div>
+</section>
+
+<section id="dashboard">
+<h2>07. Management Dashboard</h2>
+<p class="lead">A single management view of money, material and operational movement.</p>
+<div class="grid g4">
+<div class="kpi"><strong>₹ —</strong><span>Total Purchase Value</span></div>
+<div class="kpi"><strong>₹ —</strong><span>Current Stock Value</span></div>
+<div class="kpi"><strong>₹ —</strong><span>Working Capital in Inventory</span></div>
+<div class="kpi"><strong>—%</strong><span>DSM Achievement</span></div>
+</div><br>
+<div class="grid g3">
+<div class="card"><h3>Financial</h3><ul><li>Total purchase spend</li><li>Material received value</li><li>Current inventory value</li><li>Job work value</li><li>In-transit value</li><li>Month-on-month movement</li></ul></div>
+<div class="card"><h3>Operations</h3><ul><li>Pending POs</li><li>Pending receipts</li><li>Job work pending</li><li>Department transfers</li><li>Plant transfers</li><li>Low stock alerts</li></ul></div>
+<div class="card"><h3>Planning</h3><ul><li>DSM monthly requirement</li><li>Actual delivered</li><li>Pending delivery</li><li>Achievement %</li><li>Destination-wise performance</li></ul></div>
+</div>
+</section>
+
+<section id="masters">
+<h2>08. Master Data & Settings</h2>
+<p class="lead">One master record must drive every module. No duplicate or hardcoded dropdown lists.</p>
+<div class="grid g3">
+<div class="card"><h3>Material</h3><p class="small">Category • Product • Sub Product • Sub Product 2 • Part Number • Description</p></div>
+<div class="card"><h3>Commercial</h3><p class="small">Supplier • Supplier Rate • GST / Tax • Payment Terms</p></div>
+<div class="card"><h3>Operations</h3><p class="small">Plant • Warehouse • Department • Process • UOM</p></div>
+<div class="card"><h3>DSM</h3><p class="small">Destination / Customer / Person master and month-wise planning settings</p></div>
+<div class="card"><h3>Users & Roles</h3><p class="small">Admin • Purchase • Store • Production • Quality • Accounts • Management</p></div>
+<div class="card"><h3>Controls</h3><p class="small">Approval workflow • Transfer types • Reasons • Statuses • Numbering</p></div>
+</div>
+<br>
+<div class="callout"><b>Example dependency:</b> selecting <b>Direct Material</b> filters Product; selecting Product filters Sub Product; selecting Sub Product filters Sub Product 2; selecting Supplier suggests the configured/latest rate.</div>
+</section>
+
+<section id="controls">
+<h2>09. Governance, Traceability & Controls</h2>
+<div class="grid g2">
+<div class="card"><h3>Batch / Lot Traceability</h3><p class="small">Receipt → Store → Department → Job Work → Production → Plant Transfer → Reporting.</p></div>
+<div class="card"><h3>Audit Trail</h3><p class="small">Created By, Updated By, timestamps, status history, old/new values and soft delete.</p></div>
+<div class="card"><h3>Validation</h3><p class="small">No negative inventory, no transfer beyond available stock, no invalid product hierarchy, no duplicate transaction numbers.</p></div>
+<div class="card"><h3>Transaction Numbering</h3><p class="small">PO, GRN, JWO, JWI, TRF, PT and DSM numbers generated uniquely and sequentially.</p></div>
+</div>
+</section>
+
+<section id="future">
+<h2>10. Future-Ready Expansion</h2>
+<p class="lead">The Plant 1 architecture should be reusable when Plant 2 and additional manufacturing capabilities are introduced.</p>
+<div class="grid g4">
+<div class="card"><h3>BOM</h3><p class="small">Bill of Materials & production structure</p></div>
+<div class="card"><h3>MRP</h3><p class="small">Material Requirements Planning</p></div>
+<div class="card"><h3>Quality</h3><p class="small">Inspection, rejection & quality history</p></div>
+<div class="card"><h3>Barcode</h3><p class="small">Barcode / QR / batch scanning</p></div>
+<div class="card"><h3>Work Orders</h3><p class="small">Production execution</p></div>
+<div class="card"><h3>Vendor Portal</h3><p class="small">Supplier/job-worker collaboration</p></div>
+<div class="card"><h3>BI Integration</h3><p class="small">Power BI / Looker Studio</p></div>
+<div class="card"><h3>APIs</h3><p class="small">External systems & notifications</p></div>
+</div>
+</section>
+
+<section>
+<h2>Management Takeaway</h2>
+<div class="callout">
+<p style="font-size:18px;margin:0 0 10px"><strong>One Plant. One Data Model. One Inventory Truth.</strong></p>
+<p style="margin:0;color:#475467">The ERP connects purchasing, receiving, stores, job work, departments, production transfer and DSM planning into one traceable flow. Management gets visibility into both <b>material movement</b> and <b>working capital</b>, while operational teams get actionable pending work and accurate stock at each location.</p>
+</div>
+</section>
+
+<footer>Plant 1 Manufacturing ERP • Architecture & Management Overview • Version 1</footer>
+</main>
+</div>
 </body>
 </html>
